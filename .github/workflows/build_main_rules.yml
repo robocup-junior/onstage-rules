@@ -7,6 +7,8 @@ on:
       - 'onstage_rules/title.tex'
       - 'preamble.tex'
       - 'committee_list.tex'
+      - '2027 OnStage ScoreSheets.pdf'
+      - '.github/workflows/build_main_rules.yml'
 
 jobs:
   build:
@@ -25,6 +27,15 @@ jobs:
           docker run -v $(pwd):/documents mrshu/texlive-dblatex .ci/tex-to-pdf.sh onstage_rules
           mkdir -p dist/${GITHUB_REF#refs/heads/}/
           cp -R ./media rules_documents/* dist/${GITHUB_REF#refs/heads/}/
+          # Stable links like soccer-rules: master/rules.html, master/rules.pdf
+          # and master/scoresheets.pdf always point at the latest main build.
+          if [ "$GITHUB_REF_NAME" = "main" ]; then
+            mkdir -p dist/master/
+            cp -R ./media dist/master/
+            cp rules_documents/onstage_rules.html dist/master/rules.html
+            cp rules_documents/onstage_rules.pdf dist/master/rules.pdf
+            cp "2027 OnStage ScoreSheets.pdf" dist/master/scoresheets.pdf
+          fi
 
       - name: publish main rules
         uses: peaceiris/actions-gh-pages@v4
