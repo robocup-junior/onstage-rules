@@ -7,6 +7,7 @@ on:
       - 'onstage_entry_rules/title.tex'
       - 'preamble.tex'
       - 'committee_list.tex'
+      - '.github/workflows/build_entry_rules.yml'
 
 jobs:
   build:
@@ -25,6 +26,14 @@ jobs:
           docker run -v $(pwd):/documents mrshu/texlive-dblatex .ci/tex-to-pdf.sh onstage_entry_rules
           mkdir -p dist/${GITHUB_REF#refs/heads/}/
           cp -R ./media rules_documents/* dist/${GITHUB_REF#refs/heads/}/
+          # Stable links like soccer-rules: master/entry-rules.html and
+          # master/entry-rules.pdf always point at the latest main build.
+          if [ "$GITHUB_REF_NAME" = "main" ]; then
+            mkdir -p dist/master/
+            cp -R ./media dist/master/
+            cp rules_documents/onstage_entry_rules.html dist/master/entry-rules.html
+            cp rules_documents/onstage_entry_rules.pdf dist/master/entry-rules.pdf
+          fi
 
       - name: publish entry rules
         uses: peaceiris/actions-gh-pages@v4
